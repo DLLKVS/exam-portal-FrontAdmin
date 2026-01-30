@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Exam Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Login Page */
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-container h1 {
+            color: #f5576c;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        /* Admin Dashboard */
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #f5576c;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .upload-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            margin-right: 15px;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            background: #6c757d;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .file-input-label:hover {
+            background: #5a6268;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        .upload-btn:hover {
+            opacity: 0.9;
+        }
+
+        .upload-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .selected-file {
+            display: inline-block;
+            margin-right: 15px;
+            color: #666;
+        }
+
+        .files-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #f5576c;
+        }
+
+        .file-list {
+            list-style: none;
+        }
+
+        .file-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .file-date {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-replace {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-download {
+            background: #28a745;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .no-files {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        /* Replace Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <h1>🔐 Admin Login</h1>
+        <div id="loginError" class="error-message"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        <p style="margin-top: 20px; text-align: center; color: #999; font-size: 0.9em;">
+            Default credentials: admin / admin123
+        </p>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="container hidden">
+        <div class="header">
+            <h1>🎓 Admin Control Panel</h1>
+            <button onclick="logout()" class="logout-btn">Logout</button>
+        </div>
+
+        <div class="content">
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h2>Upload New Exam Question</h2>
+                <div id="uploadSuccess" class="success-message hidden"></div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div class="file-input-wrapper">
+                        <label for="fileInput" class="file-input-label">
+                            Choose File
+                        </label>
+                        <input type="file" id="fileInput" onchange="updateFileName()">
+                    </div>
+                    <span id="selectedFileName" class="selected-file">No file selected</span>
+                    <button onclick="uploadFile()" id="uploadBtn" class="upload-btn" disabled>
+                        Upload File
+                    </button>
+                </div>
+            </div>
+
+            <!-- Files Section -->
+            <div class="files-section">
+                <h2>Manage Exam Questions</h2>
+                <div id="filesList">
+                    <div class="no-files">Loading files...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Replace Modal -->
+    <div id="replaceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeReplaceModal()">&times;</span>
+                <h2>Replace File</h2>
+            </div>
+            <p>Current file: <strong id="currentFileName"></strong></p>
+            <div class="form-group">
+                <label for="replaceFileInput">Select new file:</label>
+                <input type="file" id="replaceFileInput" style="width: 100%; padding: 10px;">
+            </div>
+            <div class="modal-buttons">
+                <button onclick="closeReplaceModal()" class="btn" style="background: #6c757d; color: white;">
+                    Cancel
+                </button>
+                <button onclick="confirmReplace()" class="btn btn-replace">
+                    Replace File
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://exam-portal-backend-81cr.onrender.com';
+        let authToken = localStorage.getItem('adminToken');
+        let replaceFileName = '';
+
+        // Check if user is already logged in
+        if (authToken) {
+            showDashboard();
+        }
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/admin/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    authToken = data.token;
+                    localStorage.setItem('adminToken', authToken);
+                    showDashboard();
+                } else {
+                    showError('Invalid username or password');
+                }
+            } catch (error) {
+                showError('Error connecting to server. Make sure backend is running.');
+            }
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            loadFiles();
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            authToken = null;
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function updateFileName() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const fileNameSpan = document.getElementById('selectedFileName');
+            
+            if (fileInput.files.length > 0) {
+                fileNameSpan.textContent = fileInput.files[0].name;
+                uploadBtn.disabled = false;
+            } else {
+                fileNameSpan.textContent = 'No file selected';
+                uploadBtn.disabled = true;
+            }
+        }
+
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch(`${API_URL}/api/admin/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showUploadSuccess('File uploaded successfully!');
+                    fileInput.value = '';
+                    document.getElementById('selectedFileName').textContent = 'No file selected';
+                    document.getElementById('uploadBtn').disabled = true;
+                    loadFiles();
+                } else {
+                    alert('Error uploading file');
+                }
+            } catch (error) {
+                alert('Error uploading file');
+            }
+        }
+
+        function showUploadSuccess(message) {
+            const successDiv = document.getElementById('uploadSuccess');
+            successDiv.textContent = message;
+            successDiv.classList.remove('hidden');
+            setTimeout(() => {
+                successDiv.classList.add('hidden');
+            }, 3000);
+        }
+
+        async function loadFiles() {
+            try {
+                const response = await fetch(`${API_URL}/api/exams`);
+                const files = await response.json();
+                
+                const filesList = document.getElementById('filesList');
+                
+                if (files.length === 0) {
+                    filesList.innerHTML = '<div class="no-files">No files uploaded yet</div>';
+                    return;
+                }
+                
+                filesList.innerHTML = '<ul class="file-list">' + 
+                    files.map(file => `
+                        <li class="file-item">
+                            <div class="file-info">
+                                <div class="file-name">📄 ${file.name}</div>
+                                <div class="file-date">
+                                    Uploaded: ${new Date(file.uploadDate).toLocaleDateString()} at ${new Date(file.uploadDate).toLocaleTimeString()}
+                                </div>
+                            </div>
+                            <div class="file-actions">
+                                <a href="${file.url}" download class="btn btn-download">Download</a>
+                                <button onclick="openReplaceModal('${file.name}')" class="btn btn-replace">Replace</button>
+                                <button onclick="deleteFile('${file.name}')" class="btn btn-delete">Delete</button>
+                            </div>
+                        </li>
+                    `).join('') +
+                    '</ul>';
+            } catch (error) {
+                console.error('Error loading files:', error);
+            }
+        }
+
+        async function deleteFile(filename) {
+            if (!confirm(`Are you sure you want to delete "${filename}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/api/admin/delete/${filename}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showUploadSuccess('File deleted successfully!');
+                    loadFiles();
+                } else {
+                    alert('Error deleting file');
+                }
+            } catch (error) {
+                alert('Error deleting file');
+            }
+        }
+
+        function openReplaceModal(filename) {
+            replaceFileName = filename;
+            document.getElementById('currentFileName').textContent = filename;
+            document.getElementById('replaceFileInput').value = '';
+            document.getElementById('replaceModal').style.display = 'block';
+        }
+
+        function closeReplaceModal() {
+            document.getElementById('replaceModal').style.display = 'none';
+        }
+
+        async function confirmReplace() {
+            const fileInput = document.getElementById('replaceFileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch(`${API_URL}/api/admin/replace/${replaceFileName}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showUploadSuccess('File replaced successfully!');
+                    closeReplaceModal();
+                    loadFiles();
+                } else {
+                    alert('Error replacing file');
+                }
+            } catch (error) {
+                alert('Error replacing file');
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('replaceModal');
+            if (event.target == modal) {
+                closeReplaceModal();
+            }
+        }
+
+        // Refresh files every 30 seconds
+        setInterval(() => {
+            if (!document.getElementById('adminDashboard').classList.contains('hidden')) {
+                loadFiles();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
